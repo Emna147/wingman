@@ -33,23 +33,23 @@ In Vercel Dashboard → Settings → Environment Variables, add:
 
 #### Required Variables:
 ```
-BETTER_AUTH_SECRET=LmjwhlTd03sb1CDAkTXvNbrIxMBXZzSQ
+BETTER_AUTH_SECRET=<replace-me>
 BETTER_AUTH_URL=https://your-app.vercel.app
 NEXT_PUBLIC_BETTER_AUTH_URL=https://your-app.vercel.app
-MONGODB_URI=mongodb+srv://user:147ffae7@wingman.shqdrx7.mongodb.net/wingman?retryWrites=true&w=majority&appName=wingman
+MONGODB_URI=<replace-me>
 ```
 
 #### AI/Gemini Variables:
 ```
-GOOGLE_AI_API_KEY=AIzaSyCmj4IBfg7fD2ON_QWz9BZC7MxKCyQAVyM
-GEMINI_API_KEY=AIzaSyAiHyezlxKsPT6twScB56XKwFvUgTU3b9E
+GOOGLE_AI_API_KEY=<replace-me>
+GEMINI_API_KEY=<replace-me>
 GEMINI_MODEL_NAME=gemini-2.5-flash
 ```
 
 #### Optional (Google OAuth):
 ```
 GOOGLE_CLIENT_ID=156865781069-k1hv05o9u79rdckr7rhdjn12u61jjb57.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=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
+GOOGLE_CLIENT_SECRET=<replace-me>
 ```
 
 **⚠️ IMPORTANT:** After deployment, update `BETTER_AUTH_URL` and `NEXT_PUBLIC_BETTER_AUTH_URL` with your actual Vercel URL (e.g., `https://wingman.vercel.app`)
