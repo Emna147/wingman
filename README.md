@@ -1,173 +1,239 @@
-# TailAdmin Next.js - Free Next.js Tailwind Admin Dashboard Template
+<div align="center">
 
-TailAdmin is a free and open-source admin dashboard template built on **Next.js and Tailwind CSS** providing developers with everything they need to create a feature-rich and data-driven: back-end, dashboard, or admin panel solution for any sort of web project.
+# Wingman
 
-![TailAdmin - Next.js Dashboard Preview](./banner.png)
+**Plan the trip, split the costs, sort the visas and meet other travellers**
 
-With TailAdmin Next.js, you get access to all the necessary dashboard UI components, elements, and pages required to build a high-quality and complete dashboard or admin panel. Whether you're building a dashboard or admin panel for a complex web application or a simple website. 
+![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 
-TailAdmin utilizes the powerful features of **Next.js 15** and common features of Next.js such as server-side rendering (SSR), static site generation (SSG), and seamless API route integration. Combined with the advancements of **React 19** and the robustness of **TypeScript**, TailAdmin is the perfect solution to help get your project up and running quickly.
+</div>
+
+---
 
 ## Overview
 
-TailAdmin provides essential UI components and layouts for building feature-rich, data-driven admin dashboards and control panels. It's built on:
+Wingman is a travel companion on the web. It keeps a whole trip in one place: the route, the budget, the travel documents and the people you share activities with. An AI assistant suggests ideas, forecasts costs and reads receipts.
 
-- Next.js 15.x
-- React 19
-- TypeScript
-- Tailwind CSS V4
+## Features
 
-### Quick Links
-- [✨ Visit Website](https://tailadmin.com)
-- [📄 Documentation](https://tailadmin.com/docs)
-- [⬇️ Download](https://tailadmin.com/download)
-- [🖌️ Figma Design File (Community Edition)](https://www.figma.com/community/file/1463141366275764364)
-- [⚡ Get PRO Version](https://tailadmin.com/pricing)
+| Area | What you can do |
+|---|---|
+| **Trips** | Create trips with dates, a budget and collaborators |
+| **Itineraries** | Build a route city by city, with transport and stays |
+| **Trip planning** | Get an AI cost forecast for a destination, and keep a history |
+| **Budget** | Set a monthly budget by category from a template |
+| **Expenses** | Record spending, scan a receipt, see analytics and export the data |
+| **Visa manager** | Compare entry rules, store documents and see which ones expire soon |
+| **Visa community** | Share tips, comment and mark posts as helpful |
+| **Activities** | Create or join activities and talk in real time |
+| **Map** | Explore places on an interactive map |
+| **Assistant** | Chat with an AI travel assistant |
+| **Account** | Sign in with email or Google, edit the profile and avatar |
 
-### Demos
-- [Free Version](https://nextjs-free-demo.tailadmin.com)
-- [Pro Version](https://nextjs-demo.tailadmin.com)
+## Architecture
 
-### Other Versions
-- [HTML Version](https://github.com/TailAdmin/tailadmin-free-tailwind-dashboard-template)
-- [React Version](https://github.com/TailAdmin/free-react-tailwind-admin-dashboard)
-- [Vue.js Version](https://github.com/TailAdmin/vue-tailwind-admin-dashboard)
-
-## Installation
-
-### Prerequisites
-To get started with TailAdmin, ensure you have the following prerequisites installed and set up:
-
-- Node.js 18.x or later (recommended to use Node.js 20.x or later)
-
-### Cloning the Repository
-Clone the repository using the following command:
-
-```bash
-git clone https://github.com/TailAdmin/free-nextjs-admin-dashboard.git
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI["React pages<br/>Tailwind CSS"]
+    MAP["Leaflet map"]
+    SIO["Socket.IO client"]
+  end
+  subgraph Server["Next.js 15"]
+    R["API routes<br/>src/app/api"]
+    AUTH["Better Auth"]
+    WS["Socket.IO server<br/>server.js"]
+  end
+  DB[("MongoDB")]
+  G["Google Gemini"]
+  GO["Google sign-in"]
+  EXT["OpenWeather<br/>OpenTripMap"]
+  UI --> R
+  UI --> AUTH
+  MAP --> EXT
+  SIO <--> WS
+  R --> DB
+  R --> G
+  R --> EXT
+  AUTH --> DB
+  AUTH --> GO
 ```
 
-> Windows Users: place the repository near the root of your drive if you face issues while cloning.
+### Scanning a receipt
 
-1. Install dependencies:
-    ```bash
-    npm install
-    # or
-    yarn install
-    ```
-    > Use `--legacy-peer-deps` flag if you face peer-dependency error during installation.
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant W as Wingman
+  participant G as Gemini
+  participant D as MongoDB
+  U->>W: photo of a receipt
+  W->>G: POST /api/scan-receipt reads it
+  G-->>W: amount and details
+  W-->>U: expense ready to check
+  U->>W: confirm
+  W->>D: POST /api/expenses
+```
 
-2. Start the development server:
-    ```bash
-    npm run dev
-    # or
-    yarn dev
-    ```
+### Talking in an activity
 
-## Components
+```mermaid
+sequenceDiagram
+  participant A as Traveller A
+  participant S as Server
+  participant B as Traveller B
+  A->>S: join-activity
+  B->>S: join-activity
+  A->>S: send a message
+  S->>S: save it in MongoDB
+  S-->>B: new message, live
+```
 
-TailAdmin is a pre-designed starting point for building a web-based dashboard using Next.js and Tailwind CSS. The template includes:
+## Data model
 
-- Sophisticated and accessible sidebar
-- Data visualization components
-- Profile management and custom 404 page
-- Tables and Charts(Line and Bar)
-- Authentication forms and input elements
-- Alerts, Dropdowns, Modals, Buttons and more
-- Can't forget Dark Mode 🕶️
+```mermaid
+erDiagram
+  USER ||--o{ TRIP : creates
+  USER ||--o{ ITINERARY : plans
+  TRIP |o--o{ ITINERARY : "is detailed in"
+  USER ||--o{ BUDGET : sets
+  USER ||--o{ EXPENSE : records
+  BUDGET |o--o{ EXPENSE : tracks
+  USER ||--o{ VISA_DOCUMENT : stores
+  USER ||--o{ VISA_POST : writes
+  TRIP {
+    ObjectId id PK
+    string creatorId FK
+    string destination
+    date startDate
+    date endDate
+    float budgetEstimate
+  }
+  ITINERARY {
+    ObjectId id PK
+    string userId FK
+    string tripId FK
+    string name
+    float totalEstimatedCost
+  }
+  BUDGET {
+    ObjectId id PK
+    string userId FK
+    float totalMonthly
+    string template
+    date month
+  }
+  EXPENSE {
+    ObjectId id PK
+    string userId FK
+    ObjectId budgetId FK
+    float amount
+    string category
+    date date
+  }
+  VISA_DOCUMENT {
+    ObjectId id PK
+    string userId FK
+    string type
+    string country
+    date expiryDate
+  }
+  VISA_POST {
+    ObjectId id PK
+    string userId FK
+    string title
+    string country
+    int helpful
+  }
+  COUNTRY_REQUIREMENT {
+    ObjectId id PK
+    string countryCode UK
+    boolean visaRequired
+    int maxStay
+    int complexityScore
+  }
+```
 
-All components are built with React and styled using Tailwind CSS for easy customization.
+Expense categories are Accommodation, Food, Transport, Social and Miscellaneous.
 
-## Feature Comparison
+## API overview
 
-### Free Version
-- 1 Unique Dashboard
-- 30+ dashboard components
-- 50+ UI elements
-- Basic Figma design files
-- Community support
+| Area | Routes |
+|---|---|
+| Sign-in | `/api/auth/*` |
+| Trips | `/api/trips`, `/api/trips/[id]`, `/api/trip-planning/forecast` |
+| Itineraries | `/api/itineraries`, `/api/itineraries/[id]`, `/api/locations/search` |
+| Money | `/api/budget`, `/api/expenses`, `/api/expenses/analytics`, `/api/expenses/export`, `/api/scan-receipt` |
+| Visas | `/api/countries/*`, `/api/documents`, `/api/documents/[id]`, `/api/documents/expiring` |
+| Community | `/api/visa-posts`, `/api/visa-posts/[id]/comments`, `/api/visa-posts/[id]/helpful` |
+| Activities | `/api/activities`, `/api/activities/[id]/join`, `/api/activities/[id]/messages`, `/api/activities/suggestions` |
+| Assistant | `/api/chat` |
+| Profile | `/api/user/profile`, `/api/user/stats`, `/api/user/upload-avatar` |
 
-### Pro Version
-- 5 Unique Dashboards: Analytics, Ecommerce, Marketing, CRM, Stocks (more coming soon)
-- 400+ dashboard components and UI elements
-- Complete Figma design file
-- Email support
+## Getting started
 
-To learn more about pro version features and pricing, visit our [pricing page](https://tailadmin.com/pricing).
+**You need:** Node.js 20 or newer and a MongoDB database.
 
-## Changelog
+```bash
+git clone https://github.com/Emna147/wingman.git
+cd wingman
+npm install
+npm run dev2
+```
 
-### Version 2.0.2 - [March 25, 2025]
+Open `http://localhost:3000`.
 
-- Upgraded to Next v15.2.3 for [CVE-2025-29927](https://nextjs.org/blog/cve-2025-29927) concerns
-- Included overrides vectormap for packages to prevent peer dependency errors during installation.
-- Migrated from react-flatpickr to flatpickr package for React 19 support
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Next.js only. Live chat is off |
+| `npm run dev2` | Next.js and Socket.IO. Live chat is on |
+| `npm run build`, `npm start` | Production build and start |
+| `npm run lint` | Check the code |
 
-### Version 2.0.1 - [February 27, 2025]
+### Environment
 
-#### Update Overview
+Create a `.env` file in the project folder. **Never commit it.**
 
-- Upgraded to Tailwind CSS v4 for better performance and efficiency.
-- Updated class usage to match the latest syntax and features.
-- Replaced deprecated class and optimized styles.
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB address |
+| `BETTER_AUTH_SECRET` | Long random value used to sign sessions |
+| `BETTER_AUTH_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL` | Address of the app |
+| `NEXT_PUBLIC_APP_URL` | Address allowed to use live chat |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
+| `GEMINI_API_KEY`, `GOOGLE_AI_API_KEY`, `GEMINI_MODEL_NAME` | AI features |
+| `OPENTRIPMAP_API_KEY` | Places |
+| `NEXT_PUBLIC_OPENWEATHER_API_KEY` | Weather |
 
-#### Next Steps
+Names that start with `NEXT_PUBLIC_` are visible to every visitor, so never put a secret in them.
 
-- Run npm install or yarn install to update dependencies.
-- Check for any style changes or compatibility issues.
-- Refer to the Tailwind CSS v4 [Migration Guide](https://tailwindcss.com/docs/upgrade-guide) on this release. if needed.
-- This update keeps the project up to date with the latest Tailwind improvements. 🚀
+More help: [`DEPLOYMENT.md`](DEPLOYMENT.md) and [`TRIP_PLANNING_SETUP.md`](TRIP_PLANNING_SETUP.md).
 
-### v2.0.0 (February 2025)
-A major update focused on Next.js 15 implementation and comprehensive redesign.
+## Project structure
 
-#### Major Improvements
-- Complete redesign using Next.js 15 App Router and React Server Components
-- Enhanced user interface with Next.js-optimized components
-- Improved responsiveness and accessibility
-- New features including collapsible sidebar, chat screens, and calendar
-- Redesigned authentication using Next.js App Router and server actions
-- Updated data visualization using ApexCharts for React
+```text
+src/
+  app/(admin)/             Pages for signed-in users
+  app/(full-width-pages)/  Sign-in, sign-up and error pages
+  app/api/                 API routes
+  components/              Interface, by feature
+  lib/ai/                  Prompts and suggestions
+  lib/db/models/           Mongoose models
+  lib/auth.ts              Better Auth settings
+server.js                  Next.js with Socket.IO
+```
 
-#### Breaking Changes
+## Roadmap
 
-- Migrated from Next.js 14 to Next.js 15
-- Chart components now use ApexCharts for React
-- Authentication flow updated to use Server Actions and middleware
+- [ ] Move `NEXT_PUBLIC_GEMINI_API_KEY` to the server
+- [ ] Remove the test, seed and debug routes before production
+- [ ] Merge the two trip models into one
+- [ ] Add automated tests
 
-[Read more](https://tailadmin.com/docs/update-logs/nextjs) on this release.
+## Credits
 
-#### Breaking Changes
-- Migrated from Next.js 14 to Next.js 15
-- Chart components now use ApexCharts for React
-- Authentication flow updated to use Server Actions and middleware
-
-### v1.3.4 (July 01, 2024)
-- Fixed JSvectormap rendering issues
-
-### v1.3.3 (June 20, 2024)
-- Fixed build error related to Loader component
-
-### v1.3.2 (June 19, 2024)
-- Added ClickOutside component for dropdown menus
-- Refactored sidebar components
-- Updated Jsvectormap package
-
-### v1.3.1 (Feb 12, 2024)
-- Fixed layout naming consistency
-- Updated styles
-
-### v1.3.0 (Feb 05, 2024)
-- Upgraded to Next.js 14
-- Added Flatpickr integration
-- Improved form elements
-- Enhanced multiselect functionality
-- Added default layout component
-
-## License
-
-TailAdmin Next.js Free Version is released under the MIT License.
-
-## Support
-
-If you find this project helpful, please consider giving it a star on GitHub. Your support helps us continue developing and maintaining this template.
+The interface is based on [TailAdmin Next.js](https://tailadmin.com), released under the MIT License.
